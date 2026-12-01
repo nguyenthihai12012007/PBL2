@@ -367,15 +367,22 @@ void JobPage::loadJob(const MockJobDetail &job) {
     locationLabel->setText(QString("📍 %1").arg(job.location));
     deadlineLabel->setText(QString("⏰ Hạn: %1").arg(job.deadline));
 
-    statusLabel->setText(job.isOpen ? "● Đang tuyển" : "● Đã đóng");
-
     if (job.isOpen) {
+        statusLabel->setText("● Đang tuyển");
         statusLabel->setStyleSheet(
             "background: #E8F5E9; color: #2E7D32;"
             "border: 1px solid #C8E6C9; padding: 6px 12px;"
             "border-radius: 6px; font-weight: 600;"
             );
+    } else if (job.isExpired) {
+        statusLabel->setText("● Đã hết hạn");
+        statusLabel->setStyleSheet(
+            "background: #FEF3E2; color: #B76E00;"
+            "border: 1px solid #F5D9A8; padding: 6px 12px;"
+            "border-radius: 6px; font-weight: 600;"
+            );
     } else {
+        statusLabel->setText("● Đã đóng");
         statusLabel->setStyleSheet(
             "background: #FEE2E2; color: #B91C1C;"
             "border: 1px solid #FECACA; padding: 6px 12px;"
@@ -416,7 +423,7 @@ void JobPage::loadJob(const MockJobDetail &job) {
 
     applyBtn->setEnabled(job.isOpen);
     applyBtn->setText(
-        job.isOpen ? "★ Nộp hồ sơ ứng tuyển" : "Công việc đã đóng"
+        job.isOpen ? "★ Nộp hồ sơ ứng tuyển" : (job.isExpired ? "Công việc đã hết hạn" : "Công việc đã đóng")
         );
 
     descLabel->setText(job.description.isEmpty() ? "Chưa cập nhật mô tả chi tiết công việc." : job.description);
@@ -550,7 +557,8 @@ void JobPage::loadJob(const Job &job, const Company &company, double matchScore)
     detail.companyDesc =
         QString::fromStdString(company.getDescription());
 
-    detail.isOpen = job.getStatus();
+    detail.isExpired = job.isExpired();
+    detail.isOpen = job.getStatus() && !detail.isExpired;
     if (matchScore >= 0.0) {
         detail.hasMatchScore = true;
         detail.matchScore = matchScore;

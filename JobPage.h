@@ -12,6 +12,7 @@ class QVBoxLayout;
 struct MockJobDetail {
     int id = 1;
     bool isOpen = true;
+    bool isExpired = false;
     bool hasMatchScore = false;
     QString title = "Lập trình viên C++ / Qt GUI";
     QString company = "Công ty Cổ phần Công nghệ ABC";

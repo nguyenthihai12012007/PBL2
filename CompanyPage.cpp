@@ -456,9 +456,14 @@ void CompanyPage::buildJobsList() {
         QLabel *titleLabel = new QLabel(QString::fromStdString(job.getTitle()), card);
         titleLabel->setStyleSheet("font-size: 15px; font-weight: 700; color: #1E1E1E;");
 
-        QLabel *statusBadge = new QLabel(job.getStatus() ? "Đang tuyển" : "Đã đóng", card);
-        if (job.getStatus()) {
+        bool isOpen = job.getStatus() && !job.isExpired();
+        QLabel *statusBadge = new QLabel(
+            isOpen ? "Đang tuyển" : (job.getStatus() ? "Đã hết hạn" : "Đã đóng"),
+            card);
+        if (isOpen) {
             statusBadge->setStyleSheet("background-color: #E3F7EB; color: #1B7F49; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 7px;");
+        } else if (job.getStatus()) {
+            statusBadge->setStyleSheet("background-color: #FEF3E2; color: #B76E00; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 7px;");
         } else {
             statusBadge->setStyleSheet("background-color: #FEE2E2; color: #DC2626; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 7px;");
         }
@@ -530,11 +535,18 @@ void CompanyPage::buildJobsList() {
         menuBtn->setFixedSize(28, 28);
         menuBtn->setStyleSheet("color: #6C757D; font-size: 16px; font-weight: 700; background: transparent; border: none;");
 
-        connect(menuBtn, &QPushButton::clicked, this, [this, jobId, menuBtn]() {
+        bool jobIsCurrentlyOpen = job.getStatus();
+        connect(menuBtn, &QPushButton::clicked, this, [this, jobId, jobIsCurrentlyOpen, menuBtn]() {
             QMenu contextMenu(this);
             QAction *viewAction = contextMenu.addAction("Xem chi tiết việc làm");
             QAction *editAction = contextMenu.addAction("✏ Chỉnh sửa tin tuyển dụng");
-            QAction *closeAction = contextMenu.addAction("Đóng tuyển dụng");
+            QAction *closeAction = nullptr;
+            QAction *reopenAction = nullptr;
+            if (jobIsCurrentlyOpen) {
+                closeAction = contextMenu.addAction("Đóng tuyển dụng");
+            } else {
+                reopenAction = contextMenu.addAction("Mở lại tuyển dụng");
+            }
             QAction *deleteAction = contextMenu.addAction("Xóa tin này");
 
             QAction *selected = contextMenu.exec(menuBtn->mapToGlobal(QPoint(0, menuBtn->height())));
@@ -542,16 +554,38 @@ void CompanyPage::buildJobsList() {
                 emit viewJobRequested(jobId);
             } else if (selected == editAction) {
                 onEditJobClicked(jobId);
-            } else if (selected == closeAction) {
-                m_company.closeJob(jobId, m_data);
-                m_searchEngine.reload(m_data);
-                setSession(m_userId);
-                CustomMessageBox::success(this, "Thành công", "Đã đóng tin tuyển dụng thành công!");
-            } else if (selected == deleteAction) {
-                if (CustomMessageBox::question(this, "Xác nhận xóa", "Bạn có chắc chắn muốn xóa tin tuyển dụng này khỏi cơ sở dữ liệu?", "Xóa tin", "Hủy bỏ")) {
-                    m_company.deleteJob(jobId, m_data);
+            } else if (closeAction && selected == closeAction) {
+                if (m_company.closeJob(jobId, m_data)) {
                     m_searchEngine.reload(m_data);
                     setSession(m_userId);
+                    CustomMessageBox::success(this, "Thành công", "Đã đóng tin tuyển dụng thành công!");
+                } else {
+                    CustomMessageBox::warning(this, "Không thể đóng tin",
+                        "Tin tuyển dụng này đã đóng trước đó hoặc không thể cập nhật cơ sở dữ liệu.");
+                }
+            } else if (reopenAction && selected == reopenAction) {
+                Job updatedJob;
+                if (m_data.getJobByID(jobId, updatedJob) && updatedJob.getIDcompany() == m_company.getIDcompany()) {
+                    updatedJob.setStatus(true);
+                    if (m_company.updateJob(updatedJob, m_data)) {
+                        m_searchEngine.reload(m_data);
+                        setSession(m_userId);
+                        CustomMessageBox::success(this, "Thành công", "Đã mở lại tin tuyển dụng thành công!");
+                    } else {
+                        CustomMessageBox::critical(this, "Lỗi cập nhật", "Không thể cập nhật trạng thái tin tuyển dụng.");
+                    }
+                } else {
+                    CustomMessageBox::warning(this, "Không tìm thấy", "Không thể tải thông tin tin tuyển dụng.");
+                }
+            } else if (selected == deleteAction) {
+                if (CustomMessageBox::question(this, "Xác nhận xóa", "Bạn có chắc chắn muốn xóa tin tuyển dụng này khỏi cơ sở dữ liệu?", "Xóa tin", "Hủy bỏ")) {
+                    if (m_company.deleteJob(jobId, m_data)) {
+                        m_searchEngine.reload(m_data);
+                        setSession(m_userId);
+                        CustomMessageBox::success(this, "Thành công", "Đã xóa tin tuyển dụng khỏi hệ thống.");
+                    } else {
+                        CustomMessageBox::critical(this, "Lỗi xóa tin", "Không thể xóa tin tuyển dụng khỏi cơ sở dữ liệu.");
+                    }
                 }
             }
         });
