@@ -536,8 +536,10 @@ void MainWindow::onShowJobDetail(int jobId) {
     jobPage->loadJob(job, company, matchScore);
 
     // BƯỚC 2: Thiết lập trạng thái nút nộp đơn SAU ĐÓ để không bị loadJob ghi đè
-    if (!job.getStatus() || job.isExpired()) {
+    if (!job.getStatus()) {
         jobPage->setApplyState(true, "Đã đóng tuyển dụng");
+    } else if (job.isExpired()) {
+        jobPage->setApplyState(true, "Đã hết hạn");
     } else if (currentRole != "CANDIDATE") {
         jobPage->setApplyState(true, "Chỉ dành cho ứng viên");
     } else {
