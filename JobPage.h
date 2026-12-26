@@ -28,8 +28,8 @@ struct MockJobDetail {
     QString companyDesc = "Công ty phát triển phần mềm và giải pháp ứng dụng web hiện đại";
     QStringList skills;
     QStringList certs;
-    QStringList requiredCerts;  // Nhóm chứng chỉ bắt buộc (tiên quyết)
-    QStringList preferredCerts; // Nhóm chứng chỉ ưu tiên (điểm cộng)
+    QStringList requiredCerts;
+    QStringList preferredCerts;
     double matchScore = 0.0;
 };
 

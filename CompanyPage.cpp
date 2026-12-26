@@ -64,23 +64,17 @@ void CompanyPage::setupUI() {
     contentLayout->setContentsMargins(20, 16, 20, 20);
     contentLayout->setSpacing(16);
 
-    // Profile Banner Header Doanh nghiệp
     companyHeaderLayout = new QVBoxLayout();
     companyHeaderLayout->setSpacing(0);
     contentLayout->addLayout(companyHeaderLayout);
 
-    // Main 2-Column Dashboard Layout
     QHBoxLayout *dashboardLayout = new QHBoxLayout();
     dashboardLayout->setSpacing(18);
     dashboardLayout->setAlignment(Qt::AlignTop);
 
-    // =========================================================================
-    // LEFT COLUMN (~58%): Danh sách việc làm đang tuyển
-    // =========================================================================
     QVBoxLayout *leftCol = new QVBoxLayout();
     leftCol->setSpacing(14);
 
-    // Header
     QHBoxLayout *secHeaderLayout = new QHBoxLayout();
     secHeaderLayout->setSpacing(10);
 
@@ -110,7 +104,6 @@ void CompanyPage::setupUI() {
     secHeaderLayout->addWidget(createJobBtn);
     leftCol->addLayout(secHeaderLayout);
 
-    // Jobs container
     jobsListLayout = new QVBoxLayout();
     jobsListLayout->setSpacing(12);
     leftCol->addLayout(jobsListLayout);
@@ -118,9 +111,6 @@ void CompanyPage::setupUI() {
 
     dashboardLayout->addLayout(leftCol, 58);
 
-    // =========================================================================
-    // RIGHT COLUMN (~42%): Hồ sơ ứng tuyển mới nhất
-    // =========================================================================
     QVBoxLayout *rightCol = new QVBoxLayout();
     rightCol->setSpacing(14);
 
@@ -149,9 +139,7 @@ void CompanyPage::setupUI() {
 void CompanyPage::setSession(int userId) {
     m_userId = userId;
 
-    // 1. Tải thông tin doanh nghiệp từ cơ sở dữ liệu thật
     if (!m_data.getCompanyByUserID(userId, m_company)) {
-        // Fallback tạo đối tượng mới với ID tự sinh và liên kết IDuser chính xác
         m_company = Company();
         int newId = m_data.getNextID("companies.txt");
         m_company.setIDcompany(newId);
@@ -159,11 +147,9 @@ void CompanyPage::setSession(int userId) {
         m_company.setRole("COMPANY");
     }
 
-    // 2. Tải danh sách công việc của công ty
     m_jobs.clear();
     m_data.getJobsByCompanyID(m_company.getIDcompany(), m_jobs);
 
-    // 3. Tải các đơn ứng tuyển vào các công việc của công ty từ applications.txt
     m_applications.clear();
     m_data.getApplicationsByCompanyID(m_company.getIDcompany(), m_applications);
 
@@ -194,7 +180,6 @@ void CompanyPage::buildCompanyProfileHeader() {
     mainLay->setSpacing(16);
     mainLay->setAlignment(Qt::AlignVCenter);
 
-    // 1. Logo
     std::string compName = m_company.getNameCompany();
     if (compName.empty()) compName = "Công ty";
     QString qName = QString::fromStdString(compName);
@@ -220,7 +205,6 @@ void CompanyPage::buildCompanyProfileHeader() {
     connect(changeLogoBtn, &QPushButton::clicked, this, &CompanyPage::onChangeLogoClicked);
     logoCol->addWidget(changeLogoBtn, 0, Qt::AlignCenter);
 
-    // 2. Info column
     QVBoxLayout *infoCol = new QVBoxLayout();
     infoCol->setSpacing(4);
 
@@ -257,7 +241,6 @@ void CompanyPage::buildCompanyProfileHeader() {
     infoCol->addLayout(metaRow);
     infoCol->addWidget(descLbl);
 
-    // 3. Stats & Action Buttons
     QVBoxLayout *rightCol = new QVBoxLayout();
     rightCol->setSpacing(8);
     rightCol->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -400,7 +383,6 @@ void CompanyPage::onEditCompanyProfileClicked() {
 void CompanyPage::buildJobsList() {
     safeClearLayout(jobsListLayout);
 
-    // Tìm kiếm và lọc tin tuyển dụng bằng module C++ nghiệp vụ JobSearchEngine
     std::vector<Job> companyJobs = m_searchEngine.searchForCompany(
         m_company.getIDcompany(),
         m_filterKeyword.trimmed().toStdString()
@@ -415,7 +397,6 @@ void CompanyPage::buildJobsList() {
     }
 
     for (const auto &job : companyJobs) {
-        // Đếm số lượng ứng viên qua bảng băm trong JobSearchEngine (O(1))
         int applicantCount = m_searchEngine.countApplicantsForJob(job.getIDjob());
 
         QFrame *card = new QFrame(this);
@@ -432,12 +413,10 @@ void CompanyPage::buildJobsList() {
         QVBoxLayout *cardLayout = new QVBoxLayout(card);
         cardLayout->setSpacing(8);
 
-        // Hàng 1: Logo + Thông tin vị trí + Khối ứng viên / Thao tác
         QHBoxLayout *topRow = new QHBoxLayout();
         topRow->setSpacing(12);
         topRow->setAlignment(Qt::AlignVCenter);
 
-        // Logo thương hiệu
         QLabel *logoLabel = new QLabel(card);
         logoLabel->setAlignment(Qt::AlignCenter);
         logoLabel->setFixedSize(42, 42);
@@ -446,7 +425,6 @@ void CompanyPage::buildJobsList() {
         logoLabel->setPixmap(StyleHelper::getRoundedBadge(logoPath, compInitials, 42, 10));
         topRow->addWidget(logoLabel, 0, Qt::AlignVCenter);
 
-        // Thông tin công việc (Giữa)
         QVBoxLayout *infoLayout = new QVBoxLayout();
         infoLayout->setSpacing(3);
 
@@ -473,7 +451,6 @@ void CompanyPage::buildJobsList() {
         titleLine->addStretch();
         infoLayout->addLayout(titleLine);
 
-        // Metadata
         QHBoxLayout *metaLine = new QHBoxLayout();
         metaLine->setSpacing(10);
         QString loc = QString::fromStdString(job.getLocation().empty() ? "Chưa cập nhật" : job.getLocation());
@@ -496,11 +473,9 @@ void CompanyPage::buildJobsList() {
 
         topRow->addLayout(infoLayout, 1);
 
-        // Khối Ứng viên & Nút thao tác (Bên phải)
         QHBoxLayout *actionLayout = new QHBoxLayout();
         actionLayout->setSpacing(12);
 
-        // Số lượng ứng viên
         QVBoxLayout *countLayout = new QVBoxLayout();
         countLayout->setSpacing(0);
         countLayout->setAlignment(Qt::AlignCenter);
@@ -515,7 +490,6 @@ void CompanyPage::buildJobsList() {
         countLayout->addWidget(countText);
         actionLayout->addLayout(countLayout);
 
-        // Nút Xem ứng viên
         QPushButton *viewCandidatesBtn = new QPushButton("👥 Xem ứng viên", card);
         viewCandidatesBtn->setCursor(Qt::PointingHandCursor);
         viewCandidatesBtn->setStyleSheet(
@@ -529,7 +503,6 @@ void CompanyPage::buildJobsList() {
         });
         actionLayout->addWidget(viewCandidatesBtn);
 
-        // Nút menu 3 chấm ⋮
         QPushButton *menuBtn = new QPushButton("⋮", card);
         menuBtn->setCursor(Qt::PointingHandCursor);
         menuBtn->setFixedSize(28, 28);
@@ -594,7 +567,6 @@ void CompanyPage::buildJobsList() {
         topRow->addLayout(actionLayout);
         cardLayout->addLayout(topRow);
 
-        // Hàng 2: Ghi chú / Mô tả công việc (Toàn chiều rộng thẻ, không bị che mất hay cắt chữ)
         QString desc = QString::fromStdString(job.getDescription());
         if (!desc.isEmpty()) {
             QLabel *descLbl = new QLabel(desc, card);
@@ -634,7 +606,6 @@ void CompanyPage::buildLatestApplicantsCard() {
         return;
     }
 
-    // Hiển thị danh sách ứng viên thực tế từ applications.txt
     int count = 0;
     for (const auto &app : m_applications) {
         if (++count > 6) break;
@@ -655,7 +626,6 @@ void CompanyPage::buildLatestApplicantsCard() {
         row->setSpacing(10);
         row->setAlignment(Qt::AlignVCenter);
 
-        // Avatar tròn gọn gàng 38x38
         QString qCandName = QString::fromStdString(candName).trimmed();
         QString initials = StyleHelper::getInitials(qCandName, "UV");
 
@@ -709,7 +679,6 @@ void CompanyPage::buildLatestApplicantsCard() {
 }
 
 bool CompanyPage::processApplicationDecision(int appId, int jobId, const QString &candidateName, const QString &newStatus, QWidget *parentDialog) {
-    // 1. Kiểm tra quyền sở hữu: Tin tuyển dụng phải thuộc doanh nghiệp hiện tại
     Job job;
     if (!m_data.getJobByID(jobId, job) || job.getIDcompany() != m_company.getIDcompany()) {
         CustomMessageBox::warning(parentDialog ? parentDialog : this, "Từ chối quyền truy cập",
@@ -717,7 +686,6 @@ bool CompanyPage::processApplicationDecision(int appId, int jobId, const QString
         return false;
     }
 
-    // 2. Xác nhận hành động từ nhà tuyển dụng
     QString actionName = (newStatus == "ACCEPTED") ? "CHẤP NHẬN" : "TỪ CHỐI";
     QString confirmMsg = QString("Bạn có chắc chắn muốn %1 đơn ứng tuyển của ứng viên [%2] cho vị trí [%3]?")
         .arg(actionName)
@@ -728,7 +696,6 @@ bool CompanyPage::processApplicationDecision(int appId, int jobId, const QString
         return false;
     }
 
-    // 3. Cập nhật trạng thái thông qua API nghiệp vụ
     if (m_data.updateApplicationStatus(appId, newStatus.toStdString())) {
         m_searchEngine.updateApplicationStatusInIndex(appId, newStatus.toStdString());
         QString successMsg = (newStatus == "ACCEPTED")
@@ -736,7 +703,6 @@ bool CompanyPage::processApplicationDecision(int appId, int jobId, const QString
             : QString("Đã từ chối đơn ứng tuyển của [%1].").arg(candidateName);
         CustomMessageBox::success(parentDialog ? parentDialog : this, "Thành công", successMsg);
 
-        // 4. Tải lại toàn bộ dữ liệu trang công ty từ cơ sở dữ liệu
         setSession(m_userId);
         return true;
     } else {
@@ -759,7 +725,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
     mainLayout->setContentsMargins(24, 20, 24, 20);
     mainLayout->setSpacing(14);
 
-    // Header
     QHBoxLayout *headerLayout = new QHBoxLayout();
     QVBoxLayout *titleLayout = new QVBoxLayout();
     titleLayout->setSpacing(2);
@@ -790,7 +755,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
         else if (a.getStatus() == "REJECTED") rejectedCount++;
     }
 
-    // Filter Bar with Status Tabs
     QHBoxLayout *filterBar = new QHBoxLayout();
     filterBar->setSpacing(8);
 
@@ -817,7 +781,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
     filterBar->addStretch();
     mainLayout->addLayout(filterBar);
 
-    // Scroll area for applicants list
     QScrollArea *scrollArea = new QScrollArea(&dialog);
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
@@ -882,7 +845,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
             QString avPath = StyleHelper::getCandidateAvatarPath(candId);
             avatar->setPixmap(StyleHelper::getCircularAvatar(avPath, initials, 48));
 
-            // Thông tin ứng viên
             QVBoxLayout *candInfo = new QVBoxLayout();
             candInfo->setSpacing(2);
             candInfo->setAlignment(Qt::AlignVCenter);
@@ -896,7 +858,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
             candInfo->addWidget(nameLbl);
             candInfo->addWidget(metaLbl);
 
-            // Điểm phù hợp
             QVBoxLayout *scoreLayout = new QVBoxLayout();
             scoreLayout->setSpacing(0);
             scoreLayout->setAlignment(Qt::AlignCenter);
@@ -913,7 +874,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
             scoreLayout->addWidget(scoreVal);
             scoreLayout->addWidget(scoreLbl);
 
-            // Badge trạng thái
             QLabel *statusBadge = new QLabel(itemCard);
             statusBadge->setAlignment(Qt::AlignCenter);
             std::string st = app.getStatus();
@@ -928,7 +888,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
                 statusBadge->setStyleSheet("background-color: #FEF3E2; color: #B76E00; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 4px 10px;");
             }
 
-            // Nút Thao tác
             QHBoxLayout *btnsLayout = new QHBoxLayout();
             btnsLayout->setSpacing(8);
 
@@ -1025,7 +984,6 @@ void CompanyPage::showApplicantsDialog(int jobId, const QString &jobTitle) {
     scrollArea->setWidget(listContainer);
     mainLayout->addWidget(scrollArea);
 
-    // Footer
     QHBoxLayout *footerLayout = new QHBoxLayout();
     footerLayout->addStretch();
     QPushButton *closeBtn = new QPushButton("Đóng", &dialog);
@@ -1061,7 +1019,6 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
     mainLayout->setContentsMargins(24, 20, 24, 20);
     mainLayout->setSpacing(16);
 
-    // Header card
     QFrame *headerCard = new QFrame(&dialog);
     headerCard->setObjectName("candDetailHeaderCard");
     headerCard->setStyleSheet(
@@ -1117,7 +1074,6 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
     headerLayout->addLayout(scoreBox);
     mainLayout->addWidget(headerCard);
 
-    // Scrollable content for details
     QScrollArea *scrollArea = new QScrollArea(&dialog);
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
@@ -1129,7 +1085,6 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
     contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(14);
 
-    // Thẻ thông tin hợp nhất
     QFrame *detailCard = new QFrame(scrollContent);
     detailCard->setObjectName("candDetailCard");
     detailCard->setStyleSheet(
@@ -1147,11 +1102,9 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
     dLayout->setContentsMargins(20, 18, 20, 18);
     dLayout->setSpacing(14);
 
-    // 1 & 2: Thông tin cá nhân & Học vấn nằm trên cùng một ô (2 cột cân đối, mở rộng đẹp khi phóng to)
     QHBoxLayout *personalEduRow = new QHBoxLayout();
     personalEduRow->setSpacing(24);
 
-    // Cột 1: Thông tin cá nhân & Liên hệ
     QVBoxLayout *pCol = new QVBoxLayout();
     pCol->setSpacing(8);
     QLabel *pTitle = new QLabel("👤 Thông tin cá nhân & Liên hệ", detailCard);
@@ -1166,13 +1119,11 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
     pForm->addRow("Địa chỉ:", new QLabel(QString::fromStdString(p.addressCandidate.empty() ? "Chưa cập nhật" : p.addressCandidate), detailCard));
     pCol->addLayout(pForm);
 
-    // Đường kẻ phân cách dọc giữa 2 cột
     QFrame *vDivider = new QFrame(detailCard);
     vDivider->setFrameShape(QFrame::VLine);
     vDivider->setFrameShadow(QFrame::Sunken);
     vDivider->setStyleSheet("background-color: #F0EAE4; max-width: 1px; border: none;");
 
-    // Cột 2: Học vấn & Trình độ
     QVBoxLayout *eduCol = new QVBoxLayout();
     eduCol->setSpacing(8);
     QLabel *eduTitle = new QLabel("🎓 Học vấn & Trình độ", detailCard);
@@ -1210,7 +1161,6 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
         return secLayout;
     };
 
-    // 3. Kỹ năng chuyên môn
     const auto &skills = cand.getSkill();
     if (!skills.empty()) {
         QVBoxLayout *skLayout = makeSection(dLayout, "Kỹ năng chuyên môn", "⚡", true);
@@ -1225,7 +1175,6 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
         skLayout->addLayout(badgesLayout);
     }
 
-    // 4. Chứng chỉ
     const auto &certs = cand.getCertificate();
     if (!certs.empty()) {
         QVBoxLayout *certLayout = makeSection(dLayout, "Chứng chỉ chuyên ngành & Ngoại ngữ", "📜", true);
@@ -1239,11 +1188,11 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
             else typeName = "Chuyên ngành";
 
             QString valStr;
-            if (c.certificateTypeID == 1) { // IELTS dạng 7.0, 6.5
+            if (c.certificateTypeID == 1) {
                 valStr = QString::number(c.value, 'f', 1);
-            } else if (c.certificateTypeID == 2) { // TOEIC dạng số nguyên 700, 650
+            } else if (c.certificateTypeID == 2) {
                 valStr = QString::number(static_cast<int>(std::round(c.value)));
-            } else if (c.certificateTypeID == 4) { // JLPT dạng N3, N2...
+            } else if (c.certificateTypeID == 4) {
                 int n = static_cast<int>(std::round(c.value));
                 valStr = (n >= 1 && n <= 5) ? QString("N%1").arg(n) : QString::number(n);
             } else {
@@ -1258,7 +1207,6 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
         }
     }
 
-    // 5. Kinh nghiệm làm việc
     const auto &exps = cand.getExperiences();
     if (!exps.empty()) {
         QVBoxLayout *expLayout = makeSection(dLayout, "Kinh nghiệm làm việc", "💼", true);
@@ -1286,7 +1234,6 @@ void CompanyPage::viewCandidateDetails(int candidateId, const QString &jobTitle,
     scrollArea->setWidget(scrollContent);
     mainLayout->addWidget(scrollArea, 1);
 
-    // Footer with decisions & close
     QHBoxLayout *footerLayout = new QHBoxLayout();
     footerLayout->setSpacing(10);
 
@@ -1417,9 +1364,6 @@ void CompanyPage::onCreateJobClicked() {
         "}"
     );
 
-    // =========================================================================
-    // TAB 1: THÔNG TIN CHUNG
-    // =========================================================================
     QWidget *generalTab = new QWidget(tabWidget);
     QFormLayout *form = new QFormLayout(generalTab);
     form->setContentsMargins(14, 14, 14, 14);
@@ -1470,9 +1414,6 @@ void CompanyPage::onCreateJobClicked() {
 
     tabWidget->addTab(generalTab, "Thông tin chung");
 
-    // =========================================================================
-    // TAB 2: KỸ NĂNG & CHỨNG CHỈ YÊU CẦU
-    // =========================================================================
     QWidget *reqTab = new QWidget(tabWidget);
     QVBoxLayout *reqLayout = new QVBoxLayout(reqTab);
     reqLayout->setContentsMargins(14, 14, 14, 14);
@@ -1481,7 +1422,6 @@ void CompanyPage::onCreateJobClicked() {
     std::vector<Skill> addedSkills;
     std::vector<CertificateRequirementGroup> addedCertGroups;
 
-    // 1. Nhóm kỹ năng
     QLabel *skillsHeader = new QLabel("Kỹ năng chuyên môn yêu cầu:", reqTab);
     skillsHeader->setStyleSheet("font-weight: 700; color: #1E1E1E;");
     reqLayout->addWidget(skillsHeader);
@@ -1512,7 +1452,6 @@ void CompanyPage::onCreateJobClicked() {
     removeSkillBtn->setStyleSheet("background: transparent; color: #DC2626; border: none; font-size: 11px; text-align: left;");
     reqLayout->addWidget(removeSkillBtn);
 
-    // 2. Nhóm chứng chỉ
     QLabel *certsHeader = new QLabel("Chứng chỉ ngoại ngữ / chuyên môn:", reqTab);
     certsHeader->setStyleSheet("font-weight: 700; color: #1E1E1E;");
     reqLayout->addWidget(certsHeader);
@@ -1582,7 +1521,6 @@ void CompanyPage::onCreateJobClicked() {
     tabWidget->addTab(reqTab, "Kỹ năng / Chứng chỉ");
     layout->addWidget(tabWidget);
 
-    // Xử lý thêm / xóa kỹ năng
     connect(addSkillBtn, &QPushButton::clicked, [&]() {
         QString sName = skillNameEdit->text().trimmed();
         if (sName.isEmpty()) return;
@@ -1603,7 +1541,6 @@ void CompanyPage::onCreateJobClicked() {
         }
     });
 
-    // Xử lý thêm / xóa chứng chỉ
     connect(addCertBtn, &QPushButton::clicked, [&]() {
         int typeId = certTypeCombo->currentData().toInt();
         double minVal = certScoreSpin->value();
@@ -1631,7 +1568,6 @@ void CompanyPage::onCreateJobClicked() {
         }
     });
 
-    // Buttons chân dialog
     QHBoxLayout *btnLayout = new QHBoxLayout();
     btnLayout->addStretch();
     QPushButton *cancelBtn = new QPushButton("Hủy bỏ", &dialog);
@@ -1664,7 +1600,6 @@ void CompanyPage::onCreateJobClicked() {
         newJob.setDeadline(deadlineEdit->date().toString("yyyy-MM-dd").toStdString());
         newJob.setStatus(true);
 
-        // Gán kỹ năng và chứng chỉ vào newJob
         newJob.setRequiredSkills(addedSkills);
         newJob.setCertificateGroups(addedCertGroups);
 
@@ -1737,9 +1672,6 @@ void CompanyPage::onEditJobClicked(int jobId) {
         "}"
     );
 
-    // =========================================================================
-    // TAB 1: THÔNG TIN CHUNG
-    // =========================================================================
     QWidget *generalTab = new QWidget(tabWidget);
     QFormLayout *form = new QFormLayout(generalTab);
     form->setContentsMargins(14, 14, 14, 14);
@@ -1792,9 +1724,6 @@ void CompanyPage::onEditJobClicked(int jobId) {
 
     tabWidget->addTab(generalTab, "Thông tin chung");
 
-    // =========================================================================
-    // TAB 2: KỸ NĂNG & CHỨNG CHỈ YÊU CẦU
-    // =========================================================================
     QWidget *reqTab = new QWidget(tabWidget);
     QVBoxLayout *reqLayout = new QVBoxLayout(reqTab);
     reqLayout->setContentsMargins(14, 14, 14, 14);
@@ -1803,7 +1732,6 @@ void CompanyPage::onEditJobClicked(int jobId) {
     std::vector<Skill> addedSkills = targetJob.getRequiredSkill();
     std::vector<CertificateRequirementGroup> addedCertGroups = targetJob.getCertificateGroups();
 
-    // 1. Nhóm kỹ năng
     QLabel *skillsHeader = new QLabel("Kỹ năng chuyên môn yêu cầu:", reqTab);
     skillsHeader->setStyleSheet("font-weight: 700; color: #1E1E1E;");
     reqLayout->addWidget(skillsHeader);
@@ -1837,7 +1765,6 @@ void CompanyPage::onEditJobClicked(int jobId) {
     removeSkillBtn->setStyleSheet("background: transparent; color: #DC2626; border: none; font-size: 11px; text-align: left;");
     reqLayout->addWidget(removeSkillBtn);
 
-    // 2. Nhóm chứng chỉ
     QLabel *certsHeader = new QLabel("Chứng chỉ ngoại ngữ / chuyên môn:", reqTab);
     certsHeader->setStyleSheet("font-weight: 700; color: #1E1E1E;");
     reqLayout->addWidget(certsHeader);
@@ -1921,7 +1848,6 @@ void CompanyPage::onEditJobClicked(int jobId) {
     tabWidget->addTab(reqTab, "Kỹ năng / Chứng chỉ");
     layout->addWidget(tabWidget);
 
-    // Xử lý thêm / xóa kỹ năng
     connect(addSkillBtn, &QPushButton::clicked, [&]() {
         QString sName = skillNameEdit->text().trimmed();
         if (sName.isEmpty()) return;
@@ -1942,7 +1868,6 @@ void CompanyPage::onEditJobClicked(int jobId) {
         }
     });
 
-    // Xử lý thêm / xóa chứng chỉ
     connect(addCertBtn, &QPushButton::clicked, [&]() {
         int typeId = certTypeCombo->currentData().toInt();
         double minVal = certScoreSpin->value();
@@ -1970,7 +1895,6 @@ void CompanyPage::onEditJobClicked(int jobId) {
         }
     });
 
-    // Buttons chân dialog
     QHBoxLayout *btnLayout = new QHBoxLayout();
     btnLayout->addStretch();
     QPushButton *cancelBtn = new QPushButton("Hủy bỏ", &dialog);

@@ -57,7 +57,6 @@ void JobPage::setupUI() {
     mainLayout->setContentsMargins(24, 20, 24, 20);
     mainLayout->setSpacing(16);
 
-    // Top Action Bar
     QHBoxLayout *topBarLayout = new QHBoxLayout();
     backBtn = new QPushButton("← Quay lại danh sách", this);
     backBtn->setCursor(Qt::PointingHandCursor);
@@ -72,7 +71,6 @@ void JobPage::setupUI() {
     topBarLayout->addWidget(applyBtn);
     mainLayout->addLayout(topBarLayout);
 
-    // Scroll Area for details
     QScrollArea *scrollArea = new QScrollArea(this);
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
@@ -82,7 +80,6 @@ void JobPage::setupUI() {
     contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(16);
 
-    // Header Card
     QFrame *headerCard = new QFrame(contentWidget);
     headerCard->setStyleSheet("background: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 20px;");
     QVBoxLayout *headerCardLayout = new QVBoxLayout(headerCard);
@@ -114,7 +111,6 @@ void JobPage::setupUI() {
 
     headerCardLayout->addLayout(brandHeaderRow);
 
-    // Quick Stats Bar
     QHBoxLayout *statsLayout = new QHBoxLayout();
     statsLayout->setSpacing(12);
 
@@ -143,15 +139,11 @@ void JobPage::setupUI() {
     headerCardLayout->addLayout(statsLayout);
     contentLayout->addWidget(headerCard);
 
-    // Requirements & Description Grid
     QHBoxLayout *gridColsLayout = new QHBoxLayout();
-    gridColsLayout->setSpacing(16);
 
-    // Left Column: Description & Hiring Process Timeline (Giải pháp 2)
     QVBoxLayout *leftCol = new QVBoxLayout();
     leftCol->setSpacing(16);
 
-    // 1. Thẻ Mô tả công việc
     QFrame *descCard = new QFrame(contentWidget);
     descCard->setObjectName("descCard");
     descCard->setStyleSheet("QFrame#descCard { background: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 18px; }");
@@ -167,7 +159,6 @@ void JobPage::setupUI() {
     descCardLayout->addWidget(descLabel);
     leftCol->addWidget(descCard);
 
-    // 2. Thẻ Lộ trình Ứng tuyển & Tuyển dụng 4 bước (Giải pháp 2)
     QFrame *processCard = new QFrame(contentWidget);
     processCard->setObjectName("processCard");
     processCard->setStyleSheet("QFrame#processCard { background: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 18px; }");
@@ -218,11 +209,9 @@ void JobPage::setupUI() {
 
     gridColsLayout->addLayout(leftCol, 3);
 
-    // Right Column: Requirements, Company Profile & Security Commitment (Giải pháp 4)
     QVBoxLayout *rightCol = new QVBoxLayout();
     rightCol->setSpacing(16);
 
-    // 1. Thẻ Yêu cầu ứng viên
     QFrame *reqCard = new QFrame(contentWidget);
     reqCard->setObjectName("reqCard");
     reqCard->setStyleSheet("QFrame#reqCard { background: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 18px; }");
@@ -269,7 +258,6 @@ void JobPage::setupUI() {
 
     rightCol->addWidget(reqCard);
 
-    // 2. Thẻ Thông tin Doanh nghiệp nâng cấp (Giải pháp 4)
     QFrame *companyCard = new QFrame(contentWidget);
     companyCard->setObjectName("companyCard");
     companyCard->setStyleSheet("QFrame#companyCard { background: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 18px; }");
@@ -312,38 +300,6 @@ void JobPage::setupUI() {
 
     rightCol->addWidget(companyCard);
 
-    // 3. Thẻ Cam kết An toàn & Bảo mật JobMatch (Giải pháp 4)
-    QFrame *securityCard = new QFrame(contentWidget);
-    securityCard->setObjectName("securityCard");
-    securityCard->setStyleSheet(
-        "QFrame#securityCard { background: #F8FBF9; border: 1px solid #D6EFE0; border-radius: 12px; padding: 16px; }"
-    );
-    QVBoxLayout *secLayout = new QVBoxLayout(securityCard);
-    secLayout->setSpacing(8);
-
-    QHBoxLayout *secTitleRow = new QHBoxLayout();
-    secTitleRow->setSpacing(8);
-    QLabel *secIcon = new QLabel("🛡️", securityCard);
-    secIcon->setStyleSheet("font-size: 16px; border: none;");
-    QLabel *secTitle = new QLabel("Cam kết An toàn & Hỗ trợ JobMatch", securityCard);
-    secTitle->setStyleSheet("font-size: 13px; font-weight: 700; color: #1B7F49; border: none;");
-    secTitleRow->addWidget(secIcon);
-    secTitleRow->addWidget(secTitle);
-    secTitleRow->addStretch();
-    secLayout->addLayout(secTitleRow);
-
-    QLabel *sec1 = new QLabel("✓ Tin tuyển dụng đã được kiểm duyệt xác thực pháp nhân.", securityCard);
-    sec1->setStyleSheet("font-size: 12px; color: #2D5A3E; border: none;");
-    QLabel *sec2 = new QLabel("✓ Hồ sơ cá nhân & thông tin liên hệ được bảo vệ quyền riêng tư 100%.", securityCard);
-    sec2->setStyleSheet("font-size: 12px; color: #2D5A3E; border: none;");
-    QLabel *sec3 = new QLabel("✓ Miễn phí hoàn toàn — Không thu bất kỳ khoản phí nào từ ứng viên.", securityCard);
-    sec3->setStyleSheet("font-size: 12px; color: #2D5A3E; border: none;");
-
-    secLayout->addWidget(sec1);
-    secLayout->addWidget(sec2);
-    secLayout->addWidget(sec3);
-
-    rightCol->addWidget(securityCard);
     rightCol->addStretch();
 
     gridColsLayout->addLayout(rightCol, 2);
@@ -352,7 +308,6 @@ void JobPage::setupUI() {
     scrollArea->setWidget(contentWidget);
     mainLayout->addWidget(scrollArea);
 
-    // Connections
     connect(backBtn, &QPushButton::clicked, this, &JobPage::onBackClicked);
     connect(applyBtn, &QPushButton::clicked, this, &JobPage::onApplyClicked);
 }
@@ -441,7 +396,6 @@ void JobPage::loadJob(const MockJobDetail &job) {
     gpaLabel->setText(QString::number(job.minGpa, 'f', 2));
     expLabel->setText(QString("%1 tháng").arg(job.minExp));
 
-    // Clear old items
     auto clearLayout = [](QLayout *l, auto &self) -> void {
         if (!l) return;
         QLayoutItem *item;
@@ -454,7 +408,6 @@ void JobPage::loadJob(const MockJobDetail &job) {
     clearLayout(skillsLayout, clearLayout);
     clearLayout(certsLayout, clearLayout);
 
-    // Skills: Hiển thị dạng badge tag gọn gàng, không dùng bảng ô vuông chiếm diện tích
     if (job.skills.isEmpty()) {
         QLabel *emptySkill = new QLabel("Không yêu cầu kỹ năng bắt buộc", skillsContainer);
         emptySkill->setStyleSheet("color: #6C757D; font-size: 12px; font-style: italic;");
@@ -471,13 +424,11 @@ void JobPage::loadJob(const MockJobDetail &job) {
         skillsLayout->addLayout(tagsRow);
     }
 
-    // Certs: Hiển thị phân loại rõ ràng Bắt buộc & Ưu tiên với tên chứng chỉ rõ ràng
     if (job.requiredCerts.isEmpty() && job.preferredCerts.isEmpty() && job.certs.isEmpty()) {
         QLabel *emptyCert = new QLabel("Không yêu cầu chứng chỉ ngoại ngữ / chuyên môn", certsContainer);
         emptyCert->setStyleSheet("color: #6C757D; font-size: 12px; font-style: italic;");
         certsLayout->addWidget(emptyCert);
     } else {
-        // 1. Nhóm chứng chỉ BẮT BUỘC (Điều kiện tiên quyết)
         if (!job.requiredCerts.isEmpty()) {
             QHBoxLayout *badgeRow = new QHBoxLayout();
             badgeRow->setSpacing(6);
@@ -498,7 +449,6 @@ void JobPage::loadJob(const MockJobDetail &job) {
             }
         }
 
-        // 2. Nhóm chứng chỉ ƯU TIÊN (Cộng điểm đánh giá)
         if (!job.preferredCerts.isEmpty()) {
             if (!job.requiredCerts.isEmpty()) {
                 certsLayout->addSpacing(6);
@@ -522,7 +472,6 @@ void JobPage::loadJob(const MockJobDetail &job) {
             }
         }
 
-        // 3. Fallback cho callers chỉ truyền job.certs
         if (job.requiredCerts.isEmpty() && job.preferredCerts.isEmpty()) {
             for (const QString &cert : job.certs) {
                 QLabel *certLbl = new QLabel("• " + cert, certsContainer);

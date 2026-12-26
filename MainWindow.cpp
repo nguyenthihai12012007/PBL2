@@ -56,9 +56,6 @@ void MainWindow::setupUI() {
     rootLayout->setContentsMargins(0, 0, 0, 0);
     rootLayout->setSpacing(0);
 
-    // =========================================================================
-    // 1. SIDEBAR BÊN TRÁI: Màu cam đất Terracotta (#B95334)
-    // =========================================================================
     QFrame *sidebar = new QFrame(centralWidget);
     sidebar->setObjectName("sidebarFrame");
     sidebar->setFixedWidth(240);
@@ -67,7 +64,6 @@ void MainWindow::setupUI() {
     sidebarLayout->setContentsMargins(18, 24, 18, 20);
     sidebarLayout->setSpacing(18);
 
-    // Brand Logo & Header
     QHBoxLayout *brandHeader = new QHBoxLayout();
     brandHeader->setSpacing(10);
     brandHeader->setAlignment(Qt::AlignVCenter);
@@ -98,14 +94,12 @@ void MainWindow::setupUI() {
     brandHeader->addLayout(brandTextLayout);
     sidebarLayout->addLayout(brandHeader);
 
-    // Navigation buttons container
     navButtonsLayout = new QVBoxLayout();
     navButtonsLayout->setSpacing(6);
     sidebarLayout->addLayout(navButtonsLayout);
 
     sidebarLayout->addStretch();
 
-    // Nút Đăng xuất ở chân Sidebar
     QPushButton *logoutBtn = new QPushButton("🚪 Đăng xuất", sidebar);
     logoutBtn->setObjectName("logoutButton");
     logoutBtn->setCursor(Qt::PointingHandCursor);
@@ -113,15 +107,11 @@ void MainWindow::setupUI() {
 
     rootLayout->addWidget(sidebar);
 
-    // =========================================================================
-    // 2. VÙNG NỘI DUNG PHẢI (Top Bar + Stacked Pages)
-    // =========================================================================
     QWidget *rightContainer = new QWidget(centralWidget);
     QVBoxLayout *rightLayout = new QVBoxLayout(rightContainer);
     rightLayout->setContentsMargins(0, 0, 0, 0);
     rightLayout->setSpacing(0);
 
-    // TOP BAR
     QFrame *topBar = new QFrame(rightContainer);
     topBar->setObjectName("topBarFrame");
     topBar->setFixedHeight(64);
@@ -130,7 +120,6 @@ void MainWindow::setupUI() {
     topBarLayout->setContentsMargins(28, 12, 28, 12);
     topBarLayout->setSpacing(16);
 
-    // Khối ngày giờ ở bên trái top bar ở trang ứng viên
     topDatePill = new QFrame(topBar);
     topDatePill->setObjectName("topDatePill");
     topDatePill->setStyleSheet(
@@ -157,7 +146,6 @@ void MainWindow::setupUI() {
     topDatePill->setVisible(false);
     topBarLayout->addWidget(topDatePill);
 
-    // Thanh tìm kiếm Search Pill
     searchEdit = new QLineEdit(topBar);
     searchEdit->setObjectName("topSearchBar");
     searchEdit->setPlaceholderText("🔍  Tìm kiếm việc làm, công ty, kỹ năng...");
@@ -166,7 +154,6 @@ void MainWindow::setupUI() {
 
     topBarLayout->addStretch();
 
-    // Icon Chuông thông báo
     QPushButton *bellBtn = new QPushButton("🔔", topBar);
     bellBtn->setFixedSize(36, 36);
     bellBtn->setCursor(Qt::PointingHandCursor);
@@ -174,7 +161,6 @@ void MainWindow::setupUI() {
     connect(bellBtn, &QPushButton::clicked, this, &MainWindow::showNotificationsDialog);
     topBarLayout->addWidget(bellBtn);
 
-    // Cụm User Profile ở góc phải
     QHBoxLayout *userProfileLayout = new QHBoxLayout();
     userProfileLayout->setSpacing(10);
     userProfileLayout->setAlignment(Qt::AlignVCenter);
@@ -206,13 +192,11 @@ void MainWindow::setupUI() {
 
     rightLayout->addWidget(topBar);
 
-    // STACKED CONTENT AREA
     stackedWidget = new QStackedWidget(rightContainer);
     candidatePage = new CandidatePage(m_data, m_searchEngine, stackedWidget);
     companyPage = new CompanyPage(m_data, m_searchEngine, stackedWidget);
     jobPage = new JobPage(stackedWidget);
 
-    // Dedicated Candidate Profile Page (Full view, Index 3)
     candidateProfilePageWidget = new QWidget(stackedWidget);
     QVBoxLayout *candProfileRoot = new QVBoxLayout(candidateProfilePageWidget);
     candProfileRoot->setContentsMargins(0, 0, 0, 0);
@@ -229,7 +213,6 @@ void MainWindow::setupUI() {
     candScroll->setWidget(candContent);
     candProfileRoot->addWidget(candScroll);
 
-    // Dedicated Company Profile Page (Full view, Index 4)
     companyProfilePageWidget = new QWidget(stackedWidget);
     QVBoxLayout *compProfileRoot = new QVBoxLayout(companyProfilePageWidget);
     compProfileRoot->setContentsMargins(0, 0, 0, 0);
@@ -246,7 +229,6 @@ void MainWindow::setupUI() {
     compScroll->setWidget(compContent);
     compProfileRoot->addWidget(compScroll);
 
-    // Dedicated Candidate Applications Page (Full view, Index 5)
     candidateAppsPageWidget = new QWidget(stackedWidget);
     QVBoxLayout *candAppsRoot = new QVBoxLayout(candidateAppsPageWidget);
     candAppsRoot->setContentsMargins(0, 0, 0, 0);
@@ -264,7 +246,6 @@ void MainWindow::setupUI() {
     candAppsScroll->setWidget(candAppsContent);
     candAppsRoot->addWidget(candAppsScroll);
 
-    // Dedicated Company Applications Page (Full view, Index 6)
     companyAppsPageWidget = new QWidget(stackedWidget);
     QVBoxLayout *compAppsRoot = new QVBoxLayout(companyAppsPageWidget);
     compAppsRoot->setContentsMargins(0, 0, 0, 0);
@@ -293,7 +274,6 @@ void MainWindow::setupUI() {
     rightLayout->addWidget(stackedWidget);
     rootLayout->addWidget(rightContainer, 1);
 
-    // Event Connections
     connect(logoutBtn, &QPushButton::clicked, this, &MainWindow::onLogoutClicked);
     connect(searchEdit, &QLineEdit::textChanged, this, &MainWindow::onSearchTextChanged);
     connect(candidatePage, &CandidatePage::viewJobRequested, this, &MainWindow::onShowJobDetail);
@@ -350,7 +330,6 @@ void MainWindow::setSession(int userId, const QString &email, const QString &rol
         companyPage->setSession(userId);
         stackedWidget->setCurrentIndex(1);
     } else {
-        // CANDIDATE
         Candidate cand;
         if (m_data.getCandidateByUserID(userId, cand)) {
             displayName = QString::fromStdString(cand.getPersonalInfo().fullName);
@@ -361,7 +340,6 @@ void MainWindow::setSession(int userId, const QString &email, const QString &rol
         topUserNameLabel->setText(displayName + " ▾");
         topUserRoleLabel->setText("Ứng viên");
         sidebarSubtitle->setText("Kết nối tài năng với cơ hội");
-        // Ẩn thanh tìm kiếm trên topBar vì trang ứng viên đã có thanh tìm kiếm & bộ lọc riêng
         searchEdit->setVisible(false);
         if (topDatePill) topDatePill->setVisible(true);
 
@@ -391,7 +369,6 @@ void MainWindow::setActiveNavBtn(QPushButton *activeBtn) {
 }
 
 void MainWindow::updateNavigationForRole(const QString &role) {
-    // Xóa các nút cũ
     QLayoutItem *item;
     
     while ((item = navButtonsLayout->takeAt(0)) != nullptr) {
@@ -426,7 +403,6 @@ void MainWindow::updateNavigationForRole(const QString &role) {
         btnProfileNav = createNavBtn("🏢  Hồ sơ công ty", false);
         btnAppsNav = createNavBtn("📄  Hồ sơ ứng tuyển", false);
 
-        // Divider
         QFrame *line = new QFrame(this);
         line->setFrameShape(QFrame::HLine);
         line->setStyleSheet("background-color: rgba(255, 255, 255, 0.2); margin: 6px 0;");
@@ -454,13 +430,11 @@ void MainWindow::updateNavigationForRole(const QString &role) {
             showSettingsDialog();
         });
     } else {
-        // CANDIDATE
         btnHomeNav = createNavBtn("🏠  Trang chủ", true);
         btnProfileNav = createNavBtn("👤  Hồ sơ của tôi", false);
         QPushButton *btnJobs = createNavBtn("💼  Việc làm phù hợp", false);
         btnAppsNav = createNavBtn("📄  Đơn ứng tuyển", false);
 
-        // Divider
         QFrame *line = new QFrame(this);
         line->setFrameShape(QFrame::HLine);
         line->setStyleSheet("background-color: rgba(255, 255, 255, 0.2); margin: 6px 0;");
@@ -518,7 +492,6 @@ void MainWindow::onShowJobDetail(int jobId) {
 
     previousPageIndex = stackedWidget->currentIndex();
 
-    // Tính điểm phù hợp nếu phiên hiện tại là Candidate
     double matchScore = -1.0;
     Candidate cand;
     bool hasValidCandidate = false;
@@ -532,10 +505,8 @@ void MainWindow::onShowJobDetail(int jobId) {
         }
     }
 
-    // BƯỚC 1: Gọi loadJob TRƯỚC để nạp thông tin công việc và điểm matching vào giao diện gốc
     jobPage->loadJob(job, company, matchScore);
 
-    // BƯỚC 2: Thiết lập trạng thái nút nộp đơn SAU ĐÓ để không bị loadJob ghi đè
     if (!job.getStatus()) {
         jobPage->setApplyState(true, "Đã đóng tuyển dụng");
     } else if (job.isExpired()) {
@@ -544,7 +515,6 @@ void MainWindow::onShowJobDetail(int jobId) {
         jobPage->setApplyState(true, "Chỉ dành cho ứng viên");
     } else {
         if (!hasValidCandidate) {
-            // Không tìm thấy hồ sơ Candidate hợp lệ: vô hiệu hóa nút và hiển thị trạng thái phù hợp
             jobPage->setApplyState(true, "Chưa hoàn thiện hồ sơ");
         } else {
             int candId = cand.getIDcandidate();
@@ -679,7 +649,6 @@ void MainWindow::buildCandidateProfilePage() {
     const auto &prof = cand.getProfessionalInfo();
     QString fullName = QString::fromStdString(p.fullName.empty() ? "Ứng viên" : p.fullName);
 
-    // 1. Header Page Title
     QHBoxLayout *headerPageRow = new QHBoxLayout();
     QVBoxLayout *headerPageText = new QVBoxLayout();
     headerPageText->setSpacing(2);
@@ -693,13 +662,11 @@ void MainWindow::buildCandidateProfilePage() {
     headerPageRow->addStretch();
     candidateProfileContentLayout->addLayout(headerPageRow);
 
-    // 2. Card 1: Thông tin cá nhân & Học vấn
     QFrame *infoCard = new QFrame(candidateProfilePageWidget);
     infoCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 22px;");
     QHBoxLayout *infoCardLayout = new QHBoxLayout(infoCard);
     infoCardLayout->setSpacing(20);
 
-    // Avatar Column
     QVBoxLayout *avCol = new QVBoxLayout();
     avCol->setSpacing(6);
     avCol->setAlignment(Qt::AlignCenter);
@@ -729,7 +696,6 @@ void MainWindow::buildCandidateProfilePage() {
         QString savedPath;
         if (StyleHelper::saveCandidateAvatar(cand.getIDcandidate(), file, savedPath)) {
             buildCandidateProfilePage();
-            // Refresh topbar and candidate dashboard
             QString initials = "UV";
             QString name = QString::fromStdString(cand.getPersonalInfo().fullName);
             QStringList p = name.split(' ', Qt::SkipEmptyParts);
@@ -750,7 +716,6 @@ void MainWindow::buildCandidateProfilePage() {
     infoCardLayout->setAlignment(Qt::AlignVCenter);
     infoCardLayout->addLayout(avCol);
 
-    // Detail Fields Column
     QVBoxLayout *fieldsCol = new QVBoxLayout();
     fieldsCol->setSpacing(6);
     fieldsCol->setAlignment(Qt::AlignVCenter);
@@ -796,12 +761,10 @@ void MainWindow::buildCandidateProfilePage() {
     QLabel *addrLbl = new QLabel("📍 " + QString::fromStdString(p.addressCandidate.empty() ? "Chưa cập nhật địa chỉ" : p.addressCandidate), infoCard);
     addrLbl->setStyleSheet("font-size: 12px; color: #6C757D;");
 
-    // Hàng 0: Học vấn & Thông tin cá nhân
     metaGrid->addWidget(schoolLbl, 0, 0);
     metaGrid->addLayout(eduGpaLayout, 0, 1);
     metaGrid->addWidget(birthLbl, 0, 2);
 
-    // Hàng 1: Liên hệ & Địa chỉ cư trú
     metaGrid->addWidget(emailLbl, 1, 0);
     metaGrid->addWidget(phoneLbl, 1, 1);
     metaGrid->addWidget(addrLbl, 1, 2);
@@ -811,7 +774,6 @@ void MainWindow::buildCandidateProfilePage() {
     fieldsCol->addLayout(metaGrid);
     infoCardLayout->addLayout(fieldsCol, 1);
 
-    // Action button
     QPushButton *editProfileBtn = new QPushButton("✏ Chỉnh sửa hồ sơ", infoCard);
     editProfileBtn->setCursor(Qt::PointingHandCursor);
     editProfileBtn->setStyleSheet("background-color: #B95334; color: #FFFFFF; font-weight: 600; font-size: 13px; border: none; border-radius: 8px; padding: 9px 18px;");
@@ -823,7 +785,6 @@ void MainWindow::buildCandidateProfilePage() {
 
     candidateProfileContentLayout->addWidget(infoCard);
 
-    // 3. Card 2: Kỹ năng chuyên môn
     QFrame *skillCard = new QFrame(candidateProfilePageWidget);
     skillCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 20px;");
     QVBoxLayout *skillLayout = new QVBoxLayout(skillCard);
@@ -886,7 +847,6 @@ void MainWindow::buildCandidateProfilePage() {
     }
     candidateProfileContentLayout->addWidget(skillCard);
 
-    // 4. Card 3: Chứng chỉ ngoại ngữ & Chuyên môn
     QFrame *certCard = new QFrame(candidateProfilePageWidget);
     certCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 20px;");
     QVBoxLayout *certLayout = new QVBoxLayout(certCard);
@@ -950,7 +910,6 @@ void MainWindow::buildCandidateProfilePage() {
     }
     candidateProfileContentLayout->addWidget(certCard);
 
-    // 5. Card 4: Kinh nghiệm làm việc
     QFrame *expCard = new QFrame(candidateProfilePageWidget);
     expCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 20px;");
     QVBoxLayout *expLayout = new QVBoxLayout(expCard);
@@ -1016,7 +975,6 @@ void MainWindow::buildCandidateProfilePage() {
     }
     candidateProfileContentLayout->addWidget(expCard);
 
-    // 6. Card 5: Lịch sử nộp đơn ứng tuyển
     QFrame *appCard = new QFrame(candidateProfilePageWidget);
     appCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 20px;");
     QVBoxLayout *appLayout = new QVBoxLayout(appCard);
@@ -1111,7 +1069,6 @@ void MainWindow::buildCompanyProfilePage() {
         m_data.getApplicationsByCompanyID(comp.getIDcompany(), apps);
     }
 
-    // 1. Header Title
     QHBoxLayout *headerPageRow = new QHBoxLayout();
     QVBoxLayout *headerPageText = new QVBoxLayout();
     headerPageText->setSpacing(2);
@@ -1125,13 +1082,11 @@ void MainWindow::buildCompanyProfilePage() {
     headerPageRow->addStretch();
     companyProfileContentLayout->addLayout(headerPageRow);
 
-    // 2. Card 1: Thông tin doanh nghiệp
     QFrame *infoCard = new QFrame(companyProfilePageWidget);
     infoCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 22px;");
     QHBoxLayout *infoCardLayout = new QHBoxLayout(infoCard);
     infoCardLayout->setSpacing(20);
 
-    // Logo Column
     QVBoxLayout *logoCol = new QVBoxLayout();
     logoCol->setSpacing(6);
     logoCol->setAlignment(Qt::AlignCenter);
@@ -1161,7 +1116,6 @@ void MainWindow::buildCompanyProfilePage() {
         if (StyleHelper::saveCompanyLogo(comp.getIDcompany(), file, savedPath)) {
             buildCompanyProfilePage();
             companyPage->onRefreshData();
-            // Refresh topbar
             avatarCircleLabel->setPixmap(StyleHelper::getCircularAvatar(savedPath, StyleHelper::getInitials(QString::fromStdString(comp.getNameCompany()), "DN"), 36, "#B95334", "#FFFFFF"));
             CustomMessageBox::success(this, "Cập nhật thành công", "Đã cập nhật logo công ty mới thành công!");
         } else {
@@ -1177,7 +1131,6 @@ void MainWindow::buildCompanyProfilePage() {
     logoCol->addWidget(changeLogoBtn, 0, Qt::AlignCenter);
     infoCardLayout->addLayout(logoCol);
 
-    // Detail Fields Column
     QVBoxLayout *fieldsCol = new QVBoxLayout();
     fieldsCol->setSpacing(6);
     fieldsCol->setAlignment(Qt::AlignVCenter);
@@ -1220,7 +1173,6 @@ void MainWindow::buildCompanyProfilePage() {
 
     companyProfileContentLayout->addWidget(infoCard);
 
-    // 3. Stats Badges Row
     QHBoxLayout *statsRow = new QHBoxLayout();
     statsRow->setSpacing(16);
 
@@ -1252,7 +1204,6 @@ void MainWindow::buildCompanyProfilePage() {
 
     companyProfileContentLayout->addLayout(statsRow);
 
-    // 4. Quản lý việc làm
     QFrame *jobsCard = new QFrame(companyProfilePageWidget);
     jobsCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 12px; padding: 20px;");
     QVBoxLayout *jobsLayout = new QVBoxLayout(jobsCard);
@@ -1351,7 +1302,6 @@ void MainWindow::showCandidateProfileDialog() {
     mainLayout->setContentsMargins(24, 20, 24, 20);
     mainLayout->setSpacing(14);
 
-    // Header Card
     QFrame *hCard = new QFrame(&dialog);
     hCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 10px; padding: 16px;");
     QHBoxLayout *hLayout = new QHBoxLayout(hCard);
@@ -1383,7 +1333,6 @@ void MainWindow::showCandidateProfileDialog() {
     hLayout->addLayout(infoLayout, 1);
     mainLayout->addWidget(hCard);
 
-    // Scroll details
     QScrollArea *scrollArea = new QScrollArea(&dialog);
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
@@ -1395,7 +1344,6 @@ void MainWindow::showCandidateProfileDialog() {
     cLayout->setContentsMargins(0, 0, 0, 0);
     cLayout->setSpacing(12);
 
-    // Thẻ thông tin hợp nhất, loại bỏ các ô trắng phân mục rời rạc chiếm diện tích
     QFrame *detailsCard = new QFrame(content);
     detailsCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 10px; padding: 16px;");
     QVBoxLayout *dLayout = new QVBoxLayout(detailsCard);
@@ -1418,7 +1366,6 @@ void MainWindow::showCandidateProfileDialog() {
         return secLay;
     };
 
-    // 1. Thông tin cá nhân
     QVBoxLayout *pLay = makeSection(dLayout, "Thông tin cá nhân & Liên hệ", "👤", false);
     QLabel *contactInfo = new QLabel(QString(
         "• Email: %1\n• Điện thoại: %2\n• Ngày sinh: %3 (%4)\n• Địa chỉ: %5"
@@ -1430,7 +1377,6 @@ void MainWindow::showCandidateProfileDialog() {
     contactInfo->setStyleSheet("font-size: 12px; line-height: 1.5; color: #333333;");
     pLay->addWidget(contactInfo);
 
-    // 2. Học vấn & GPA
     QVBoxLayout *eduLay = makeSection(dLayout, "Học vấn & Trình độ", "🎓", true);
     QLabel *eduInfo = new QLabel(QString(
         "• Trường đào tạo: %1\n• Chuyên ngành: %2\n• Trình độ: %3\n• Điểm GPA: %4 / 4.00"
@@ -1441,7 +1387,6 @@ void MainWindow::showCandidateProfileDialog() {
     eduInfo->setStyleSheet("font-size: 12px; line-height: 1.5; color: #333333;");
     eduLay->addWidget(eduInfo);
 
-    // 3. Kỹ năng
     const auto &skills = cand.getSkill();
     if (!skills.empty()) {
         QVBoxLayout *skLay = makeSection(dLayout, "Kỹ năng chuyên môn", "⚡", true);
@@ -1456,7 +1401,6 @@ void MainWindow::showCandidateProfileDialog() {
         skLay->addLayout(tagsLay);
     }
 
-    // 4. Chứng chỉ chuyên ngành & Ngoại ngữ
     const auto &certs = cand.getCertificate();
     if (!certs.empty()) {
         QVBoxLayout *certLay = makeSection(dLayout, "Chứng chỉ chuyên ngành & Ngoại ngữ", "📜", true);
@@ -1470,11 +1414,11 @@ void MainWindow::showCandidateProfileDialog() {
             else typeName = "Chuyên ngành";
 
             QString valStr;
-            if (c.certificateTypeID == 1) { // IELTS dạng 7.0, 6.5
+            if (c.certificateTypeID == 1) {
                 valStr = QString::number(c.value, 'f', 1);
-            } else if (c.certificateTypeID == 2) { // TOEIC dạng số nguyên 700, 650
+            } else if (c.certificateTypeID == 2) {
                 valStr = QString::number(static_cast<int>(std::round(c.value)));
-            } else if (c.certificateTypeID == 4) { // JLPT dạng N3, N2...
+            } else if (c.certificateTypeID == 4) {
                 int n = static_cast<int>(std::round(c.value));
                 valStr = (n >= 1 && n <= 5) ? QString("N%1").arg(n) : QString::number(n);
             } else {
@@ -1489,7 +1433,6 @@ void MainWindow::showCandidateProfileDialog() {
         }
     }
 
-    // 5. Kinh nghiệm làm việc
     const auto &exps = cand.getExperiences();
     if (!exps.empty()) {
         QVBoxLayout *expLay = makeSection(dLayout, "Kinh nghiệm làm việc", "💼", true);
@@ -1569,7 +1512,6 @@ void MainWindow::showCompanyProfileDialog() {
     mainLayout->setContentsMargins(24, 20, 24, 20);
     mainLayout->setSpacing(16);
 
-    // Header Card
     QFrame *hCard = new QFrame(&dialog);
     hCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 10px; padding: 16px;");
     QHBoxLayout *hLayout = new QHBoxLayout(hCard);
@@ -1597,7 +1539,6 @@ void MainWindow::showCompanyProfileDialog() {
     hLayout->addLayout(tBox, 1);
     mainLayout->addWidget(hCard);
 
-    // Stats
     QHBoxLayout *statsLay = new QHBoxLayout();
     statsLay->setSpacing(12);
 
@@ -1622,7 +1563,6 @@ void MainWindow::showCompanyProfileDialog() {
     statsLay->addWidget(makeStatCard(QString::number(apps.size()), "Lượt ứng tuyển đã nhận"));
     mainLayout->addLayout(statsLay);
 
-    // Info details Card
     QFrame *infoCard = new QFrame(&dialog);
     infoCard->setStyleSheet("background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 10px; padding: 16px;");
     QVBoxLayout *infoLay = new QVBoxLayout(infoCard);
@@ -1805,7 +1745,6 @@ void MainWindow::buildCandidateApplicationsPage() {
 
     std::vector<Application> apps = m_searchEngine.getApplicationsForCandidate(cand.getIDcandidate());
 
-    // 1. Header Row
     QHBoxLayout *headerRow = new QHBoxLayout();
     headerRow->setSpacing(16);
 
@@ -1832,7 +1771,6 @@ void MainWindow::buildCandidateApplicationsPage() {
     headerRow->addStretch();
     candidateAppsContentLayout->addLayout(headerRow);
 
-    // Tính thống kê
     int totalCount = static_cast<int>(apps.size());
     int pendingCount = 0;
     int acceptedCount = 0;
@@ -1843,7 +1781,6 @@ void MainWindow::buildCandidateApplicationsPage() {
         else pendingCount++;
     }
 
-    // 2. Metrics Bar Row
     QHBoxLayout *metricsRow = new QHBoxLayout();
     metricsRow->setSpacing(16);
 
@@ -1868,7 +1805,6 @@ void MainWindow::buildCandidateApplicationsPage() {
     metricsRow->addWidget(makeMetricCard(QString::number(rejectedCount), "✕ Đã bị từ chối", "#DC2626"), 1);
     candidateAppsContentLayout->addLayout(metricsRow);
 
-    // 3. Filter tabs bar
     QFrame *filterFrame = new QFrame(candidateAppsPageWidget);
     filterFrame->setObjectName("candFilterFrame");
     filterFrame->setStyleSheet("#candFilterFrame { background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 10px; padding: 10px 16px; } #candFilterFrame QLabel { border: none; background: transparent; }");
@@ -1903,7 +1839,6 @@ void MainWindow::buildCandidateApplicationsPage() {
     filterLayout->addStretch();
     candidateAppsContentLayout->addWidget(filterFrame);
 
-    // 4. List container
     QWidget *cardsContainer = new QWidget(candidateAppsPageWidget);
     cardsContainer->setStyleSheet("background-color: transparent;");
     QVBoxLayout *cardsLayout = new QVBoxLayout(cardsContainer);
@@ -1940,7 +1875,6 @@ void MainWindow::buildCandidateApplicationsPage() {
             row->setSpacing(18);
             row->setAlignment(Qt::AlignVCenter);
 
-            // Logo
             QString qCompName = QString::fromStdString(compName);
             QString compInitials = StyleHelper::getInitials(qCompName, "DN");
             QLabel *logo = new QLabel(card);
@@ -1949,7 +1883,6 @@ void MainWindow::buildCandidateApplicationsPage() {
             QString logoPath = StyleHelper::getCompanyLogoPath(comp.getIDcompany());
             logo->setPixmap(StyleHelper::getRoundedBadge(logoPath, compInitials, 54, 12));
 
-            // Job info
             QVBoxLayout *tBox = new QVBoxLayout();
             tBox->setSpacing(4);
             tBox->setAlignment(Qt::AlignVCenter);
@@ -1981,7 +1914,6 @@ void MainWindow::buildCandidateApplicationsPage() {
             tBox->addLayout(meta1);
             tBox->addLayout(meta2);
 
-            // Match Score Pill
             float appScore = app.getAppropriateLevel();
             bool isHighScore = (appScore >= 70.0f);
             QString scoreText;
@@ -1997,7 +1929,6 @@ void MainWindow::buildCandidateApplicationsPage() {
                 ? "background-color: #E3F7EB; color: #1B7F49; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: none;"
                 : "background-color: #FEF3E2; color: #B76E00; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: none;");
 
-            // Status Badge
             QLabel *stBadge = new QLabel(card);
             stBadge->setAlignment(Qt::AlignCenter);
             std::string statusStr = app.getStatus();
@@ -2012,7 +1943,6 @@ void MainWindow::buildCandidateApplicationsPage() {
                 stBadge->setStyleSheet("background-color: #FEF3E2; color: #B76E00; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 6px 14px;");
             }
 
-            // Action: Xem chi tiết việc làm
             QPushButton *viewJobBtn = new QPushButton("Xem tin tuyển dụng →", card);
             viewJobBtn->setCursor(Qt::PointingHandCursor);
             viewJobBtn->setStyleSheet("background-color: #FFF4ED; color: #B95334; border: 1px solid #F5D3C7; border-radius: 8px; padding: 8px 16px; font-size: 12px; font-weight: 700;");
@@ -2101,7 +2031,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
     std::vector<Application> allApps;
     m_data.getApplicationsByCompanyID(comp.getIDcompany(), allApps);
 
-    // Filter target apps by jobId
     std::vector<Application> targetApps;
     for (const auto &app : allApps) {
         if (jobId == 0 || app.getIDjob() == jobId) {
@@ -2109,7 +2038,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
         }
     }
 
-    // 1. Header Row
     QHBoxLayout *headerRow = new QHBoxLayout();
     headerRow->setSpacing(16);
 
@@ -2138,7 +2066,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
     headerRow->addStretch();
     companyAppsContentLayout->addLayout(headerRow);
 
-    // Tính thống kê
     int totalCount = static_cast<int>(targetApps.size());
     int pendingCount = 0;
     int acceptedCount = 0;
@@ -2149,7 +2076,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
         else pendingCount++;
     }
 
-    // 2. Metrics Bar Row
     QHBoxLayout *metricsRow = new QHBoxLayout();
     metricsRow->setSpacing(16);
 
@@ -2174,7 +2100,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
     metricsRow->addWidget(makeMetricCard(QString::number(rejectedCount), "✕ Đã từ chối", "#DC2626"), 1);
     companyAppsContentLayout->addLayout(metricsRow);
 
-    // 3. Filter Bar (Job Selector Combobox + Status Filter Tabs)
     QFrame *filterFrame = new QFrame(companyAppsPageWidget);
     filterFrame->setObjectName("compFilterFrame");
     filterFrame->setStyleSheet("#compFilterFrame { background-color: #FFFFFF; border: 1px solid #ECE5DE; border-radius: 10px; padding: 10px 16px; } #compFilterFrame QLabel { border: none; background: transparent; }");
@@ -2281,7 +2206,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
     filterLayout->addStretch();
     companyAppsContentLayout->addWidget(filterFrame);
 
-    // 4. Applicants Cards List
     QWidget *cardsContainer = new QWidget(companyAppsPageWidget);
     cardsContainer->setStyleSheet("background-color: transparent;");
     QVBoxLayout *cardsLayout = new QVBoxLayout(cardsContainer);
@@ -2323,7 +2247,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
             row->setSpacing(18);
             row->setAlignment(Qt::AlignVCenter);
 
-            // Candidate Avatar
             QString initials = StyleHelper::getInitials(qCandName, "UV");
             QLabel *avatar = new QLabel(card);
             avatar->setAlignment(Qt::AlignCenter);
@@ -2332,7 +2255,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
             QString avPath = StyleHelper::getCandidateAvatarPath(candId);
             avatar->setPixmap(StyleHelper::getCircularAvatar(avPath, initials, 54));
 
-            // Info column
             QVBoxLayout *tBox = new QVBoxLayout();
             tBox->setSpacing(4);
             tBox->setAlignment(Qt::AlignVCenter);
@@ -2366,7 +2288,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
             tBox->addLayout(meta1);
             tBox->addLayout(meta2);
 
-            // Match Score Pill
             float appScore = app.getAppropriateLevel();
             bool isHighScore = (appScore >= 70.0f);
             QString scoreText;
@@ -2382,7 +2303,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
                 ? "background-color: #E3F7EB; color: #1B7F49; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: none;"
                 : "background-color: #FEF3E2; color: #B76E00; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: none;");
 
-            // Status Badge
             QLabel *stBadge = new QLabel(card);
             stBadge->setAlignment(Qt::AlignCenter);
             std::string st = app.getStatus();
@@ -2397,7 +2317,6 @@ void MainWindow::buildCompanyApplicationsPage(int jobId, const QString &jobTitle
                 stBadge->setStyleSheet("background-color: #FEF3E2; color: #B76E00; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 6px 14px;");
             }
 
-            // Buttons layout
             QHBoxLayout *btnsRow = new QHBoxLayout();
             btnsRow->setSpacing(8);
 

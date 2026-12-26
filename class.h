@@ -157,10 +157,6 @@ class Candidate : public User {
         void setProfessionalInfo(const ProfessionalInfo& info) { professional = info; }
         void setExperiences(const vector<Experience>& exp) { experiences = exp; }
         void setGPA(double gpa) { professional.GPA = gpa; }
-
-        // updateCV();
-        //bool loadCandidate(int candidateID);
-        //bool applyJob(Data& dt, int jobID);
 };
 
 class Job {

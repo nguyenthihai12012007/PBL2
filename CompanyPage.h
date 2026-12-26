@@ -55,7 +55,6 @@ private:
     QString m_filterKeyword;
     QLabel *companyLogoLabel = nullptr;
 
-    // UI layouts
     QVBoxLayout *companyHeaderLayout = nullptr;
     QVBoxLayout *jobsListLayout = nullptr;
     QVBoxLayout *latestApplicantsLayout = nullptr;

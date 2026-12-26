@@ -21,8 +21,8 @@ class CandidatePage : public QWidget {
 
 public:
     enum class ViewMode {
-        AllJobs,     // Trang chủ: Tất cả việc làm còn hiệu lực (không lọc điểm matching)
-        MatchedJobs  // Việc làm phù hợp: Chỉ việc làm đạt Matching >= 70%
+        AllJobs,
+        MatchedJobs
     };
 
     explicit CandidatePage(Data &data, JobSearchEngine &searchEngine, QWidget *parent = nullptr);
@@ -74,12 +74,10 @@ private:
     QString m_filterMajor;
     ViewMode m_viewMode = ViewMode::AllJobs;
 
-    // UI Containers
     QVBoxLayout *jobsListLayout = nullptr;
     QVBoxLayout *profileContentLayout = nullptr;
     QVBoxLayout *recentAppsLayout = nullptr;
 
-    // Section Header & Search/Filter Widgets
     QLabel *secTitle = nullptr;
     QLabel *secSub = nullptr;
     QPushButton *viewAllBtn = nullptr;
@@ -89,7 +87,6 @@ private:
     QComboBox *inpageMajorCombo = nullptr;
     QPushButton *clearFilterBtn = nullptr;
 
-    // Profile card widgets
     QLabel *avatarCircleLabel = nullptr;
     QLabel *candidateNameLabel = nullptr;
     QLabel *candidateTitleLabel = nullptr;

@@ -8,17 +8,12 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-# Fallback path for Qt 6.5.3 on macOS
 if(EXISTS "/Users/nhuhoa/Qt/6.5.3/macos")
     list(PREPEND CMAKE_PREFIX_PATH "/Users/nhuhoa/Qt/6.5.3/macos")
 endif()
 
-# Find Qt 6 (Widgets)
 find_package(Qt6 6.5 COMPONENTS Widgets REQUIRED)
 
-# ==============================================================================
-# TARGET: JobSystemQt (Desktop GUI)
-# ==============================================================================
 set(QT_SOURCES
     main_qt.cpp
     StyleHelper.h
@@ -36,9 +31,7 @@ set(QT_SOURCES
     CustomMessageBox.cpp
     JobSearch.h
     JobSearch.cpp
-    # Business logic files (Read/Write Data and Entities)
     class.h
-    User.cpp
     Data.cpp
     Candidate.cpp
     Company.cpp

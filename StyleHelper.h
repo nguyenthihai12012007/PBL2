@@ -84,10 +84,8 @@ public:
         QDir rootDir(root);
         rootDir.mkpath("avatars");
 
-        // Đảm bảo không bị lạc thư mục làm việc sau khi mở file dialog
         QDir::setCurrent(root);
 
-        // Scale & Center Crop vuông 400x400
         QImage scaled = img.scaled(400, 400, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         int x = (scaled.width() - 400) / 2;
         int y = (scaled.height() - 400) / 2;
@@ -100,7 +98,6 @@ public:
         QString targetPath = rootDir.filePath(QString("avatars/candidate_%1.png").arg(candidateId));
         bool ok = cropped.save(targetPath, "PNG");
         if (ok) {
-            // Xóa các file đuôi khác nếu có
             QStringList exts = {".jpg", ".jpeg"};
             for (const QString &ext : exts) {
                 QString oldPath = rootDir.filePath(QString("avatars/candidate_%1%2").arg(candidateId).arg(ext));
@@ -147,7 +144,7 @@ public:
     static QPixmap getCircularAvatar(const QString &imagePath, const QString &initials, int size,
                                      const QString &bgColorHex = "#EFE4DA",
                                      const QString &textColorHex = "#8A4E36") {
-        int renderSize = size * 2; // Vẽ độ phân giải 2x cho màn hình Retina macOS siêu sắc nét
+        int renderSize = size * 2;
         QPixmap out(renderSize, renderSize);
         out.fill(Qt::transparent);
         {
@@ -160,7 +157,6 @@ public:
             path.addEllipse(0, 0, renderSize, renderSize);
             p.setClipPath(path);
 
-            // 1. Luôn đổ màu nền đặc trước để avatar luôn phủ kín 100% khung hình
             p.fillPath(path, QColor(bgColorHex));
 
             bool imageDrawn = false;
@@ -182,7 +178,6 @@ public:
                 p.drawText(QRect(0, 0, renderSize, renderSize), Qt::AlignCenter, initials);
             }
 
-            // 2. Viền tròn mỏng tinh tế bao quanh
             p.setClipping(false);
             p.setPen(QPen(QColor("#ECE5DE"), 2));
             p.drawEllipse(QRectF(1.0, 1.0, renderSize - 2.0, renderSize - 2.0));
@@ -194,7 +189,7 @@ public:
     static QPixmap getRoundedAvatar(const QString &imagePath, const QString &initials, int size, int radius = 12,
                                     const QString &bgColorHex = "#EFE4DA",
                                     const QString &textColorHex = "#8A4E36") {
-        int renderSize = size * 2; // Vẽ độ phân giải 2x cho màn hình Retina macOS siêu sắc nét
+        int renderSize = size * 2;
         int renderRadius = radius * 2;
         QPixmap out(renderSize, renderSize);
         out.fill(Qt::transparent);
@@ -208,7 +203,6 @@ public:
             path.addRoundedRect(0, 0, renderSize, renderSize, renderRadius, renderRadius);
             p.setClipPath(path);
 
-            // 1. Luôn đổ màu nền đặc trước
             p.fillPath(path, QColor(bgColorHex));
 
             bool imageDrawn = false;
@@ -230,7 +224,6 @@ public:
                 p.drawText(QRect(0, 0, renderSize, renderSize), Qt::AlignCenter, initials);
             }
 
-            // 2. Viền bo góc sắc nét chuẩn thiết kế
             p.setClipping(false);
             p.setPen(QPen(QColor("#ECE5DE"), 2));
             p.drawRoundedRect(QRectF(1.0, 1.0, renderSize - 2.0, renderSize - 2.0), renderRadius, renderRadius);
@@ -242,7 +235,7 @@ public:
     static QPixmap getRoundedBadge(const QString &imagePath, const QString &initials, int size, int radius = 10,
                                    const QString &bgColorHex = "#B95334",
                                    const QString &textColorHex = "#FFFFFF") {
-        int renderSize = size * 2; // Vẽ độ phân giải 2x cho màn hình Retina macOS siêu sắc nét
+        int renderSize = size * 2;
         int renderRadius = radius * 2;
         QPixmap out(renderSize, renderSize);
         out.fill(Qt::transparent);
@@ -260,10 +253,8 @@ public:
             if (!imagePath.isEmpty() && QFile::exists(imagePath)) {
                 QPixmap src(imagePath);
                 if (!src.isNull() && src.width() > 0 && src.height() > 0) {
-                    // Đổ nền trắng tinh khôi cho logo công ty
                     p.fillPath(path, QColor("#FFFFFF"));
 
-                    // Tạo khoảng đệm (padding) êm ái để logo không bị chạm mép hoặc bị cắt góc bo tròn
                     int pad = qMax(4, renderSize / 14);
                     QRect targetRect(pad, pad, renderSize - 2 * pad, renderSize - 2 * pad);
                     QPixmap scaled = src.scaled(targetRect.size(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
@@ -276,7 +267,6 @@ public:
             }
 
             if (!imageDrawn) {
-                // Đổ màu nền thương hiệu cho avatar dạng chữ viết tắt (initials)
                 p.fillPath(path, QColor(bgColorHex.isEmpty() ? "#B95334" : bgColorHex));
                 p.setPen(QColor(textColorHex.isEmpty() ? "#FFFFFF" : textColorHex));
                 QFont f("Helvetica", renderSize * (initials.length() > 2 ? 0.32 : 0.38), QFont::Bold);
@@ -284,7 +274,6 @@ public:
                 p.drawText(QRect(0, 0, renderSize, renderSize), Qt::AlignCenter, initials);
             }
 
-            // Vẽ viền bo góc sắc nét bao quanh card badge
             p.setClipping(false);
             p.setPen(QPen(QColor("#ECE5DE"), 2));
             p.drawRoundedRect(QRectF(0.5, 0.5, renderSize - 1.0, renderSize - 1.0), renderRadius, renderRadius);
@@ -292,44 +281,36 @@ public:
         out.setDevicePixelRatio(2.0);
         return out;
     }
-    // Color Palette Definitions (Bám sát design_reference.png)
-    // 1. Cam đất / Terracotta chủ đạo (Brand, Primary Button, Sidebar)
     inline static const QString COLOR_PRIMARY          = "#B95334";
     inline static const QString COLOR_PRIMARY_HOVER    = "#A3462A";
     inline static const QString COLOR_PRIMARY_PRESSED  = "#8C3920";
 
-    // 2. Nền ấm & Card
-    inline static const QString COLOR_BG_MAIN          = "#FBF8F5"; // Trắng kem ngà sáng
-    inline static const QString COLOR_CARD_BG          = "#FFFFFF"; // Nền card trắng tinh
-    inline static const QString COLOR_SIDEBAR_ACTIVE   = "#FFF4ED"; // Nền active menu cam kem
+    inline static const QString COLOR_BG_MAIN          = "#FBF8F5";
+    inline static const QString COLOR_CARD_BG          = "#FFFFFF";
+    inline static const QString COLOR_SIDEBAR_ACTIVE   = "#FFF4ED";
     inline static const QString COLOR_SIDEBAR_ACTIVE_TEXT = "#B95334";
 
-    // 3. Chữ & Phụ đề
     inline static const QString COLOR_TEXT_MAIN        = "#1E1E1E";
     inline static const QString COLOR_TEXT_MUTED       = "#6C757D";
 
-    // 4. Đường viền mỏng
     inline static const QString COLOR_BORDER           = "#ECE5DE";
     inline static const QString COLOR_BORDER_LIGHT     = "#F4EFEA";
 
-    // 5. Trạng thái & Tag
-    inline static const QString COLOR_SUCCESS_BG       = "#E3F7EB"; // Xanh lá nhạt
+    inline static const QString COLOR_SUCCESS_BG       = "#E3F7EB";
     inline static const QString COLOR_SUCCESS_TEXT     = "#1B7F49";
-    inline static const QString COLOR_WARNING_BG       = "#FEF3E2"; // Vàng cam nhạt (đang xem xét)
+    inline static const QString COLOR_WARNING_BG       = "#FEF3E2";
     inline static const QString COLOR_WARNING_TEXT     = "#B76E00";
-    inline static const QString COLOR_TAG_BG           = "#F5EBE1"; // Be nhạt tag kỹ năng
+    inline static const QString COLOR_TAG_BG           = "#F5EBE1";
     inline static const QString COLOR_TAG_TEXT         = "#754533";
 
     static QString getStyleSheet() {
         return R"(
-            /* Thiết lập toàn cục */
             QWidget {
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
                 font-size: 13px;
                 color: #1E1E1E;
             }
 
-            /* Nền chính của ứng dụng: Màu kem ngà ấm */
             QMainWindow, QDialog {
                 background-color: #FBF8F5;
             }
@@ -339,9 +320,6 @@ public:
                 background-color: transparent;
             }
 
-            /* ========================================================= */
-            /* SIDEBAR BÊN TRÁI: Màu cam đất Terracotta (#B95334)        */
-            /* ========================================================= */
             #sidebarFrame {
                 background-color: #B95334;
                 border: none;
@@ -360,7 +338,6 @@ public:
                 font-weight: 400;
             }
 
-            /* Nút điều hướng trong Sidebar */
             QPushButton.navButton {
                 text-align: left;
                 padding: 10px 14px;
@@ -377,7 +354,6 @@ public:
                 color: #FFFFFF;
             }
 
-            /* Mục Active: Nền kem sáng bo góc, chữ cam đất nổi bật */
             QPushButton.navButton:checked, 
             QPushButton.navButton.active,
             QPushButton.navButton[active="true"] {
@@ -386,7 +362,6 @@ public:
                 font-weight: 700;
             }
 
-            /* Nút Đăng xuất ở chân Sidebar */
             QPushButton#logoutButton {
                 text-align: left;
                 padding: 9px 14px;
@@ -403,7 +378,6 @@ public:
                 background-color: rgba(0, 0, 0, 0.25);
             }
 
-            /* Badge số lượng thông báo trên sidebar */
             QLabel.navBadge {
                 background-color: #DE6E4B;
                 color: #FFFFFF;
@@ -413,9 +387,6 @@ public:
                 padding: 1px 7px;
             }
 
-            /* ========================================================= */
-            /* TOP BAR TRÊN CÙNG: Thanh tìm kiếm & Cụm User Avatar       */
-            /* ========================================================= */
             #topBarFrame {
                 background-color: #FBF8F5;
                 border-bottom: 1px solid #ECE5DE;
@@ -459,19 +430,12 @@ public:
                 color: #6C757D;
             }
 
-            /* ========================================================= */
-            /* THẺ CARD TRẮNG BO TRÒN: (border-radius: 12px)              */
-            /* ========================================================= */
             QFrame.cardBox, #cardBox {
                 background-color: #FFFFFF;
                 border: 1px solid #ECE5DE;
                 border-radius: 12px;
             }
 
-            /* ========================================================= */
-            /* NÚT BẤM (BUTTONS)                                         */
-            /* ========================================================= */
-            /* Primary Button (Khối cam đất) */
             QPushButton.primaryBtn, QPushButton.primaryButton {
                 background-color: #B95334;
                 color: #FFFFFF;
@@ -490,7 +454,6 @@ public:
                 background-color: #8C3920;
             }
 
-            /* Outline Button (Viền cam đất mảnh) */
             QPushButton.outlineBtn, QPushButton.secondaryButton {
                 background-color: transparent;
                 color: #B95334;
@@ -507,7 +470,6 @@ public:
                 border-color: #B95334;
             }
 
-            /* Tag Pill Button / Label (Kỹ năng) */
             .tagPill {
                 background-color: #F5EBE1;
                 color: #754533;
@@ -518,10 +480,6 @@ public:
                 font-weight: 600;
             }
 
-            /* ========================================================= */
-            /* HUY HIỆU TRẠNG THÁI (STATUS BADGES)                       */
-            /* ========================================================= */
-            /* Huy hiệu Match Score xanh lá */
             #matchScoreBox {
                 background-color: #E3F7EB;
                 border-radius: 8px;
@@ -540,7 +498,6 @@ public:
                 font-weight: 600;
             }
 
-            /* Status: Đang tuyển / Đã gửi / Thành công */
             .badgeSuccess {
                 background-color: #E3F7EB;
                 color: #1B7F49;
@@ -550,7 +507,6 @@ public:
                 padding: 3px 8px;
             }
 
-            /* Status: Đang xem xét / Chờ duyệt */
             .badgeWarning {
                 background-color: #FEF3E2;
                 color: #B76E00;
@@ -560,7 +516,6 @@ public:
                 padding: 3px 8px;
             }
 
-            /* Status: Đã đóng / Từ chối */
             .badgeDanger {
                 background-color: #FEE2E2;
                 color: #DC2626;
@@ -570,9 +525,6 @@ public:
                 padding: 3px 8px;
             }
 
-            /* ========================================================= */
-            /* THANH TIẾN ĐỘ (PROGRESS BAR)                              */
-            /* ========================================================= */
             QProgressBar {
                 border: none;
                 border-radius: 4px;
@@ -587,9 +539,6 @@ public:
                 border-radius: 4px;
             }
 
-            /* ========================================================= */
-            /* INPUTS & FORMS                                            */
-            /* ========================================================= */
             QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit, QTextEdit {
                 background-color: #FFFFFF;
                 border: 1px solid #ECE5DE;
@@ -603,7 +552,6 @@ public:
                 outline: none;
             }
 
-            /* Menu xổ xuống của ComboBox: Khóa nền trắng và chữ đen rõ nét */
             QComboBox::drop-down {
                 border: none;
                 width: 22px;
@@ -633,9 +581,6 @@ public:
                 color: #B95334;
             }
 
-            /* ========================================================= */
-            /* BẢNG BIỂU & DANH SÁCH (TABLE & LIST WIDGETS)              */
-            /* ========================================================= */
             QTableWidget, QTableView {
                 background-color: #FFFFFF;
                 color: #1E1E1E;
@@ -695,9 +640,6 @@ public:
                 font-weight: 600;
             }
 
-            /* ========================================================= */
-            /* THẺ TAB (TAB WIDGET & TAB BAR)                            */
-            /* ========================================================= */
             QTabWidget::pane {
                 border: 1px solid #ECE5DE;
                 border-radius: 8px;
@@ -730,9 +672,6 @@ public:
                 color: #1E1E1E;
             }
 
-            /* ========================================================= */
-            /* MENU NGỮ CẢNH (CONTEXT MENU / 3 CHẤM)                     */
-            /* ========================================================= */
             QMenu {
                 background-color: #FFFFFF;
                 color: #1E1E1E;
@@ -760,9 +699,6 @@ public:
                 margin: 4px 8px;
             }
 
-            /* ========================================================= */
-            /* SCROLLBAR TINH TẾ                                         */
-            /* ========================================================= */
             QScrollBar:vertical {
                 border: none;
                 background: transparent;

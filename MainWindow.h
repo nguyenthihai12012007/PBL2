@@ -65,7 +65,6 @@ private:
     QString currentRole;
     int previousPageIndex = 0;
 
-    // Sidebar Widgets
     QLabel *sidebarBrandTitle = nullptr;
     QLabel *sidebarSubtitle = nullptr;
     QVBoxLayout *navButtonsLayout = nullptr;
@@ -74,7 +73,6 @@ private:
     QPushButton *btnProfileNav = nullptr;
     QPushButton *btnAppsNav = nullptr;
 
-    // Top Bar Widgets
     QFrame *topDatePill = nullptr;
     QLabel *topDateLabel = nullptr;
     QLineEdit *searchEdit = nullptr;
@@ -82,7 +80,6 @@ private:
     QLabel *topUserNameLabel = nullptr;
     QLabel *topUserRoleLabel = nullptr;
 
-    // Content Widgets
     QStackedWidget *stackedWidget = nullptr;
     CandidatePage *candidatePage = nullptr;
     CompanyPage *companyPage = nullptr;

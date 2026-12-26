@@ -26,12 +26,10 @@ void CustomMessageBox::setupUI(const QString &title,
                                bool isQuestion,
                                const QString &yesText,
                                const QString &noText) {
-    // Outer layout with padding for shadow
     QVBoxLayout *outerLayout = new QVBoxLayout(this);
     outerLayout->setContentsMargins(16, 16, 16, 16);
     outerLayout->setSizeConstraint(QLayout::SetFixedSize);
 
-    // Card container
     QFrame *card = new QFrame(this);
     card->setObjectName("dialogCard");
     card->setStyleSheet(
@@ -42,7 +40,6 @@ void CustomMessageBox::setupUI(const QString &title,
         "}"
     );
 
-    // Soft drop shadow
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect(card);
     shadow->setBlurRadius(22);
     shadow->setColor(QColor(0, 0, 0, 40));
@@ -53,7 +50,6 @@ void CustomMessageBox::setupUI(const QString &title,
     cardLayout->setContentsMargins(24, 22, 24, 20);
     cardLayout->setSpacing(12);
 
-    // 1. Icon Badge
     QLabel *iconBadge = new QLabel(card);
     iconBadge->setFixedSize(48, 48);
     iconBadge->setAlignment(Qt::AlignCenter);
@@ -94,13 +90,11 @@ void CustomMessageBox::setupUI(const QString &title,
     iconCenterLayout->addStretch();
     cardLayout->addLayout(iconCenterLayout);
 
-    // 2. Title
     QLabel *titleLabel = new QLabel(title, card);
     titleLabel->setAlignment(Qt::AlignCenter);
     titleLabel->setStyleSheet("font-size: 16px; font-weight: 700; color: #1E1E1E;");
     cardLayout->addWidget(titleLabel);
 
-    // 3. Message Text
     QLabel *msgLabel = new QLabel(message, card);
     msgLabel->setWordWrap(true);
     msgLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -115,7 +109,6 @@ void CustomMessageBox::setupUI(const QString &title,
 
     cardLayout->addSpacing(6);
 
-    // 4. Buttons Layout
     QHBoxLayout *buttonsLayout = new QHBoxLayout();
     buttonsLayout->setSpacing(10);
     buttonsLayout->setAlignment(Qt::AlignCenter);
